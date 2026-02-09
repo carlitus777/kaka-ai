@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaka AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .login {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        .login h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .login p { color: #666; margin-bottom: 20px; }
+        .login input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .login button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #fbbf24);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .login a {
+            display: block;
+            margin-top: 15px;
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .app {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+            flex-direction: column;
+        }
+        .app.show { display: flex; }
+        .top {
+            background: linear-gradient(135deg, #667eea, #fbbf24);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top h1 { font-size: 18px; font-weight: bold; }
+        .top small { font-size: 12px; opacity: 0.9; }
+        .top button {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        .msgs {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+        .msg {
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            max-width: 80%;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+        .msg.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+        .msg.ai {
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .code-box {
+            background: #1e1e1e;
+            border-radius: 8px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+        .code-top {
+            background: #2d2d2d;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .code-lang {
+            color: #4ec9b0;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        .code-copy {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        .code-body {
+            padding: 15px;
+            color: #d4d4d4;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .input-area button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #fbbf24);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .hide { display: none; }
+    </style>
+</head>
+<body>
+    <div class="login" id="login">
+        <h1>🧠 Kaka AI</h1>
+        <p>Cria exatamente o que você pedir</p>
+        <input type="text" id="u" placeholder="Usuário">
+        <input type="password" id="p" placeholder="Senha">
+        <button onclick="login()">Entrar</button>
+        <a onclick="reg()">Criar conta</a>
+    </div>
+    
+    <div class="app" id="app">
+        <div class="top">
+            <div>
+                <h1>🧠 Kaka AI</h1>
+                <small id="un"></small>
+            </div>
+            <div>
+                <button onclick="clearChat()">🗑️</button>
+                <button onclick="logout()">🚪</button>
+            </div>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="input-area">
+            <input type="text" id="inp" placeholder="Peça exatamente o que você quer...">
+            <button onclick="send()">➤</button>
+        </div>
+    </div>
+    
+    <script>
+let u=null,users=JSON.parse(localStorage.getItem('u')||'{}'),chats=JSON.parse(localStorage.getItem('c')||'{}');
+
+function reg(){const n=prompt('Usuário:');if(!n)return;if(users[n]){alert('Existe!');return;}const p=prompt('Senha:');if(!p)return;users[n]=p;chats[n]=[];localStorage.setItem('u',JSON.stringify(users));localStorage.setItem('c',JSON.stringify(chats));alert('✅ Criado!');}
+
+function login(){const n=document.getElementById('u').value,p=document.getElementById('p').value;if(!n||!p){alert('Preencha!');return;}if(!users[n]||users[n]!==p){alert('Erro!');return;}u=n;localStorage.setItem('curr',n);document.getElementById('login').classList.add('hide');document.getElementById('app').classList.add('show');document.getElementById('un').textContent=n;load();}
+
+function logout(){if(confirm('Sair?')){save();localStorage.removeItem('curr');location.reload();}}
+
+window.onload=function(){const s=localStorage.getItem('curr');if(s&&users[s]){u=s;document.getElementById('login').classList.add('hide');document.getElementById('app').classList.add('show');document.getElementById('un').textContent=s;load();}};
+
+function load(){const c=chats[u]||[];const a=document.getElementById('msgs');a.innerHTML='';c.forEach(x=>{add(x.u,'user',false);add(x.a,'ai',false);});if(c.length===0)add('Olá! Peça exatamente o que você quer: "infinite jump", "esp", "aimbot", etc.','ai',false);}
+
+function save(){localStorage.setItem('c',JSON.stringify(chats));}
+
+function send(){const i=document.getElementById('inp'),m=i.value.trim();if(!m)return;add(m,'user');i.value='';setTimeout(()=>{const r=getResp(m);add(r.txt,'ai',true,r.code,r.lang);if(!chats[u])chats[u]=[];chats[u].push({u:m,a:r.txt});save();},500);}
+
+function add(txt,type,scroll=true,code=null,lang=null){
+    const a=document.getElementById('msgs');
+    const d=document.createElement('div');
+    d.className='msg '+type;
+    
+    const t=document.createElement('div');
+    t.innerHTML=txt;
+    d.appendChild(t);
+    
+    if(code&&lang){
+        const box=document.createElement('div');
+        box.className='code-box';
+        
+        const top=document.createElement('div');
+        top.className='code-top';
+        
+        const ls=document.createElement('span');
+        ls.className='code-lang';
+        ls.textContent=lang;
+        
+        const btn=document.createElement('button');
+        btn.className='code-copy';
+        btn.textContent='📋 COPIAR';
+        btn.onclick=()=>{
+            const tmp=document.createElement('textarea');
+            tmp.value=code;
+            tmp.style.position='fixed';
+            tmp.style.opacity='0';
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            alert('✅ Copiado!');
+        };
+        
+        top.appendChild(ls);
+        top.appendChild(btn);
+        
+        const body=document.createElement('div');
+        body.className='code-body';
+        body.textContent=code;
+        
+        box.appendChild(top);
+        box.appendChild(body);
+        d.appendChild(box);
+    }
+    
+    a.appendChild(d);
+    if(scroll)a.scrollTop=a.scrollHeight;
+}
+
+function getResp(msg){
+    const m=msg.toLowerCase();
+    
+    // INFINITE JUMP
+    if(m.match(/infinite.?jump|pulo.?infinito/i)&&!m.includes('fly')&&!m.includes('speed')&&!m.includes('noclip')){
+        return{txt:'✅ Infinite Jump criado!',code:`-- INFINITE JUMP - Kaka AI
+local UIS = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+
+UIS.JumpRequest:Connect(function()
+    if player.Character then
+        local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+print("✅ Infinite Jump ativado!")`,lang:'Lua'};
+    }
+    
+    // FLY
+    if(m.match(/\bfly\b|voar/i)&&!m.includes('jump')&&!m.includes('speed')&&!m.includes('noclip')){
+        return{txt:'✅ Fly criado!',code:`-- FLY - Kaka AI
+local UIS = game:GetService("UserInputService")
+local RS = game:GetService("RunService")
+local player = game.Players.LocalPlayer
+local flying = false
+local bv, bg
+
+UIS.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.F then
+        flying = not flying
+        
+        if flying then
+            local root = player.Character.HumanoidRootPart
+            
+            bv = Instance.new("BodyVelocity")
+            bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+            bv.Velocity = Vector3.new(0, 0, 0)
+            bv.Parent = root
+            
+            bg = Instance.new("BodyGyro")
+            bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+            bg.CFrame = root.CFrame
+            bg.Parent = root
+            
+            RS.Heartbeat:Connect(function()
+                if not flying then return end
+                local cam = workspace.CurrentCamera
+                local move = Vector3.new(0, 0, 0)
+                
+                if UIS:IsKeyDown(Enum.KeyCode.W) then move = move + cam.CFrame.LookVector end
+                if UIS:IsKeyDown(Enum.KeyCode.S) then move = move - cam.CFrame.LookVector end
+                if UIS:IsKeyDown(Enum.KeyCode.A) then move = move - cam.CFrame.RightVector end
+                if UIS:IsKeyDown(Enum.KeyCode.D) then move = move + cam.CFrame.RightVector end
+                if UIS:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0, 1, 0) end
+                if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then move = move - Vector3.new(0, 1, 0) end
+                
+                bv.Velocity = move.Unit * 60
+                bg.CFrame = cam.CFrame
+            end)
+            
+            print("✅ FLY ON - WASD + Space/Shift")
+        else
+            if bv then bv:Destroy() end
+            if bg then bg:Destroy() end
+            print("❌ FLY OFF")
+        end
+    end
+end)
+
+print("Pressione F para ativar/desativar")`,lang:'Lua'};
+    }
+    
+    // SPEED
+    if(m.match(/\bspeed\b|velocidade/i)&&!m.includes('jump')&&!m.includes('fly')&&!m.includes('noclip')){
+        return{txt:'✅ Speed criado!',code:`-- SPEED - Kaka AI
+local player = game.Players.LocalPlayer
+
+if player.Character then
+    local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.WalkSpeed = 50
+        print("✅ Speed ativado! (50)")
+    end
+end
+
+print("✅ Velocidade aumentada!")`,lang:'Lua'};
+    }
+    
+    // NOCLIP
+    if(m.match(/noclip|atravessar/i)&&!m.includes('jump')&&!m.includes('fly')&&!m.includes('speed')){
+        return{txt:'✅ Noclip criado!',code:`-- NOCLIP - Kaka AI
+local RS = game:GetService("RunService")
+local player = game.Players.LocalPlayer
+local noclip = true
+
+RS.Stepped:Connect(function()
+    if noclip and player.Character then
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+print("✅ Noclip ativado!")`,lang:'Lua'};
+    }
+    
+    // ESP
+    if(m.match(/\besp\b|wallhack/i)){
+        return{txt:'👁️ ESP criado!',code:`-- ESP - Kaka AI
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+for _, p in pairs(Players:GetPlayers()) do
+    if p ~= player and p.Character then
+        local highlight = Instance.new("Highlight")
+        highlight.FillColor = Color3.fromRGB(255, 0, 0)
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+        highlight.FillTransparency = 0.5
+        highlight.OutlineTransparency = 0
+        highlight.Parent = p.Character
+    end
+end
+
+Players.PlayerAdded:Connect(function(p)
+    p.CharacterAdded:Connect(function(char)
+        wait(0.5)
+        if p ~= player then
+            local highlight = Instance.new("Highlight")
+            highlight.FillColor = Color3.fromRGB(255, 0, 0)
+            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+            highlight.FillTransparency = 0.5
+            highlight.Parent = char
+        end
+    end)
+end)
+
+print("✅ ESP ativado!")`,lang:'Lua'};
+    }
+    
+    // AIMBOT
+    if(m.match(/aimbot|mira/i)){
+        return{txt:'🎯 Aimbot criado!',code:`-- AIMBOT - Kaka AI
+local Players = game:GetService("Players")
+local RS = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local aimbot = false
+
+UIS.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.E then
+        aimbot = not aimbot
+        print(aimbot and "✅ AIMBOT ON" or "❌ AIMBOT OFF")
+    end
+end)
+
+RS.RenderStepped:Connect(function()
+    if aimbot then
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= player and p.Character and p.Character:FindFirstChild("Head") then
+                camera.CFrame = CFrame.new(camera.CFrame.Position, p.Character.Head.Position)
+                break
+            end
+        end
+    end
+end)
+
+print("Pressione E para ativar/desativar")`,lang:'Lua'};
+    }
+    
+    // AUTO FARM
+    if(m.match(/farm|coletar/i)){
+        return{txt:'🌾 Auto Farm criado!',code:`-- AUTO FARM - Kaka AI
+local Players = game:GetService("Players")
+local RS = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+RS.Heartbeat:Connect(function()
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj.Name == "Coin" or obj.Name == "Diamond" then
+            if obj:IsA("BasePart") and player.Character then
+                player.Character.HumanoidRootPart.CFrame = CFrame.new(obj.Position)
+                wait(0.1)
+            end
+        end
+    end
+end)
+
+print("✅ Auto Farm ativado!")`,lang:'Lua'};
+    }
+    
+    // PYTHON
+    if(m.includes('python')){
+        return{txt:'🐍 Python criado!',code:`# Python - Kaka AI
+class Sistema:
+    def __init__(self, nome):
+        self.nome = nome
+        self.dados = []
+    
+    def adicionar(self, item):
+        self.dados.append(item)
+        print(f"✅ {item} adicionado")
+    
+    def listar(self):
+        for i, item in enumerate(self.dados, 1):
+            print(f"{i}. {item}")
+
+sistema = Sistema("Meu Sistema")
+sistema.adicionar("Item 1")
+sistema.adicionar("Item 2")
+sistema.listar()`,lang:'Python'};
+    }
+    
+    // HTML
+    if(m.includes('html')||m.includes('site')){
+        return{txt:'🌐 Site criado!',code:`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Meu Site</title>
+<style>
+body{
+background:linear-gradient(135deg,#667eea,#764ba2);
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+font-family:Arial;
+}
+.box{
+text-align:center;
+padding:50px;
+background:rgba(255,255,255,0.1);
+border-radius:20px;
+}
+button{
+margin-top:20px;
+padding:15px 40px;
+background:white;
+color:#667eea;
+border:none;
+border-radius:25px;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🚀 Meu Site</h1>
+<p>Criado por Kaka AI</p>
+<button onclick="alert('Funciona!')">Clique</button>
+</div>
+</body>
+</html>`,lang:'HTML'};
+    }
+    
+    // MATEMÁTICA
+    if(m.match(/^\d+[\s\+\-\*\/]+\d/)){
+        try{
+            const r=eval(m);
+            return{txt:'🔢 '+m+' = <b>'+r+'</b>'};
+        }catch(e){}
+    }
+    
+    // CONVERSAÇÃO
+    if(m.match(/^(oi|olá|hey)$/))return{txt:'Olá! 👋'};
+    if(m.includes('obrigad'))return{txt:'De nada! 😊'};
+    
+    // PADRÃO
+    return{txt:'Peça algo específico: "infinite jump", "fly", "speed", "esp", "aimbot", "farm", etc.'};
+}
+
+function clearChat(){if(confirm('Limpar?')){document.getElementById('msgs').innerHTML='';add('Limpo!','ai');}}
+
+document.getElementById('inp').addEventListener('keypress',e=>{if(e.key==='Enter')send();});
+    </script>
+</body>
+</html>
